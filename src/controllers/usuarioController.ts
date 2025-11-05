@@ -4,14 +4,7 @@ import { Request, Response } from "express";
 export async function criarUsuario(req: Request, res: Response) {
   const { username, email } = req.body;
 
-  const existente = await prisma.usuario.findFirst({
-    where: { OR: [{ username }, { email }] },
-  });
-
-  if (existente)
-    return res
-      .status(400)
-      .json({ error: "Usuário já existe (username ou email duplicado)" });
+  // Deve-se implementar verificacoes de UNIQUE?
 
   const usuario = await prisma.usuario.create({
     data: { username, email },

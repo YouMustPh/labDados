@@ -1,14 +1,14 @@
 import { Router } from "express";
 import {
   criarPlaylist,
-  listarPlaylists,
+  listarPlaylistsDoUsuario,
   adicionarMusicaAPlaylist,
   removerMusicaDePlaylist,
 } from "../controllers/playlistController";
 
 const router = Router();
 router.post("/", criarPlaylist);
-router.get("/", listarPlaylists);
+router.get("/:usuario_id", listarPlaylistsDoUsuario);
 router.post("/adicionar-musica", adicionarMusicaAPlaylist);
 router.delete("/remover-musica", removerMusicaDePlaylist);
 export default router;

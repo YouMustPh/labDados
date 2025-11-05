@@ -7,22 +7,22 @@ export async function criarPlaylist(req: Request, res: Response) {
   const usuario = await prisma.usuario.findUnique({
     where: { id: usuario_id },
   });
+
   if (!usuario)
     return res.status(404).json({ error: "Usuário não encontrado" });
 
-  const ultima = await prisma.playlist.findFirst({
-    orderBy: { playlist_id: "desc" },
-  });
-  const novoId = (ultima?.playlist_id ?? 0) + 1;
-
   const playlist = await prisma.playlist.create({
-    data: { playlist_id: novoId, usuario_id, nome },
+    data: { usuario_id, nome },
   });
+
   res.status(201).json(playlist);
 }
 
-export async function listarPlaylists(_req: Request, res: Response) {
-  const playlists = await prisma.usuario.findMany({
+export async function listarPlaylistsDoUsuario(req: Request, res: Response) {
+  const { usuario_id } = req.params;
+
+  const usuario = await prisma.usuario.findUnique({
+    where: { id: Number(usuario_id) },
     include: {
       playlists: {
         include: {
@@ -31,7 +31,11 @@ export async function listarPlaylists(_req: Request, res: Response) {
       },
     },
   });
-  res.json(playlists);
+
+  if (!usuario)
+    return res.status(404).json({ error: "Usuário não encontrado" });
+
+  res.json(usuario.playlists);
 }
 
 export async function adicionarMusicaAPlaylist(req: Request, res: Response) {
@@ -48,17 +52,18 @@ export async function adicionarMusicaAPlaylist(req: Request, res: Response) {
   if (!playlist)
     return res.status(404).json({ error: "Playlist não encontrada" });
 
-  const existe = await prisma.musica_playlist.findUnique({
-    where: {
-      musica_id_playlist_id_usuario_id: { musica_id, playlist_id, usuario_id },
-    },
-  });
-  if (existe)
-    return res.status(400).json({ error: "Música já está na playlist" });
+  // const existe = await prisma.musica_playlist.findUnique({
+  //   where: {
+  //     musica_id_playlist_id_usuario_id: { musica_id, playlist_id, usuario_id },
+  //   },
+  // });
+  // if (existe)
+  //   return res.status(400).json({ error: "Música já está na playlist" });
 
   const relacao = await prisma.musica_playlist.create({
     data: { musica_id, playlist_id, usuario_id, ordem_na_playlist },
   });
+
   res.status(201).json(relacao);
 }
 

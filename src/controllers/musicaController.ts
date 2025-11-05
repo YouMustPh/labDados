@@ -7,17 +7,19 @@ export async function criarMusica(req: Request, res: Response) {
   const artista = await prisma.artista.findUnique({
     where: { id: artista_id },
   });
+
   if (!artista)
     return res.status(404).json({ error: "Artista não encontrado" });
 
   const musica = await prisma.musica.create({
     data: { titulo, duracao_segundos, artista_id },
   });
+
   res.status(201).json(musica);
 }
 
 export async function listarMusicas(_req: Request, res: Response) {
-  const musicas = await prisma.musica.findMany({ include: { artista: true } });
+  const musicas = await prisma.musica.findMany();
   res.json(musicas);
 }
 
@@ -25,7 +27,6 @@ export async function buscarMusicaPorId(req: Request, res: Response) {
   const { id } = req.params;
   const musica = await prisma.musica.findUnique({
     where: { id: Number(id) },
-    include: { artista: true },
   });
   if (!musica) return res.status(404).json({ error: "Música não encontrada" });
   res.json(musica);
@@ -33,6 +34,7 @@ export async function buscarMusicaPorId(req: Request, res: Response) {
 
 export async function atualizarMusica(req: Request, res: Response) {
   const { id } = req.params;
+
   const { titulo, duracao_segundos, artista_id } = req.body;
 
   const musica = await prisma.musica.findUnique({ where: { id: Number(id) } });
@@ -42,6 +44,7 @@ export async function atualizarMusica(req: Request, res: Response) {
     where: { id: Number(id) },
     data: { titulo, duracao_segundos, artista_id },
   });
+
   res.json(atualizado);
 }
 
