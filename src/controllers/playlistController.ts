@@ -83,5 +83,6 @@ export async function removerMusicaDePlaylist(req: Request, res: Response) {
       musica_id_playlist_id_usuario_id: { musica_id, playlist_id, usuario_id },
     },
   });
+
   res.json({ message: "Música removida da playlist" });
 }
