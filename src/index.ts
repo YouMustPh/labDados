@@ -1,0 +1,15 @@
+import express from "express";
+import artistaRoutes from "./routes/artistaRoutes";
+import musicaRoutes from "./routes/musicaRoutes";
+import playlistRoutes from "./routes/playlistRoutes";
+import usuarioRoutes from "./routes/usuarioRoutes";
+
+const app = express();
+app.use(express.json());
+
+app.use("/usuarios", usuarioRoutes);
+app.use("/artistas", artistaRoutes);
+app.use("/musicas", musicaRoutes);
+app.use("/playlists", playlistRoutes);
+
+app.listen(3000, () => console.log(`Servidor rodando na porta ${3000}`));

@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model artista {
+  id             Int      @id @default(autoincrement())
+  nome           String   @unique
+  nacionalidade  String?
+
+  // Relação com musica 1:N
+  musicas        musica[]
+}
+
+model usuario {
+  id         Int         @id @default(autoincrement())
+  username   String      @unique
+  email      String      @unique
+
+  // Relação com playlist 1:N
+  playlists  playlist[]
+}
+
+model playlist {
+  playlist_id   Int
+  usuario_id    Int
+  nome          String
+  data_criacao  DateTime  @default(now())
+
+  // Relação com usuario N:1
+  usuario       usuario   @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  // Relação com musica_playlist 1:N
+  musicas       musica_playlist[]
+
+  // Chave primária composta
+  @@id([playlist_id, usuario_id])
+}
+
+model musica {
+  id               Int               @id @default(autoincrement())
+  titulo           String
+  duracao_segundos Int               // check não existe no Prisma, deve ser implementado na migração
+  artista_id       Int
+
+  // Relação com artista N:1
+  artista          artista           @relation(fields: [artista_id], references: [id], onDelete: Restrict)
+  // Relação com musica_playlist 1:N
+  playlists        musica_playlist[]
+}
+
+model musica_playlist {
+  musica_id          Int
+  playlist_id        Int
+  usuario_id         Int
+  ordem_na_playlist  Int
+
+  musica             musica     @relation(fields: [musica_id], references: [id], onDelete: Cascade)
+  playlist           playlist   @relation(fields: [playlist_id, usuario_id], references: [playlist_id, usuario_id], onDelete: Cascade)
+
+  @@id([musica_id, playlist_id, usuario_id])
+  @@unique([playlist_id, usuario_id, ordem_na_playlist])
+}
